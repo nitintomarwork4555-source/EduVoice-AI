@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduVoice AI</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+:root{
+    --bg:#0b1020;
+    --panel:#11182b;
+    --text:#f5f6ff;
+    --muted:#a5adc6;
+    --accent:#a5b4fc;
+    --accent2:#818cf8;
+}
+
+body{
+    height:100vh;
+    height:100dvh;
+    background:var(--bg);
+    color:var(--text);
+    font-family:Arial,sans-serif;
+    overflow:hidden;
+}
+
+/* MAIN APP */
+
+.app{
+    height:100vh;
+    height:100dvh;
+    width:100%;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+}
+
+/* TOP BAR */
+
+.topbar{
+    height:70px;
+    flex-shrink:0;
+    padding:0 35px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    border-bottom:1px solid rgba(255,255,255,.06);
+}
+
+.brand{
+    font-size:21px;
+    font-weight:700;
+    letter-spacing:.3px;
+}
+
+.brand span{
+    color:var(--accent);
+}
+
+.language{
+    background:#161e35;
+    color:white;
+    border:1px solid #293450;
+    padding:11px 15px;
+    border-radius:12px;
+    outline:none;
+    font-size:14px;
+    cursor:pointer;
+}
+
+.language option{
+    background:#11182b;
+}
+
+/* MAIN CONTENT */
+
+.main{
+    flex:1;
+    min-height:0;
+    width:100%;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:20px 20px 0;
+    overflow:hidden;
+}
+
+/* HERO */
+
+.hero{
+    width:100%;
+    max-width:850px;
+    flex:1;
+    min-height:0;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+}
+
+.heading{
+    font-size:clamp(34px,5vw,55px);
+    font-weight:800;
+    line-height:1.25;
+    letter-spacing:-1px;
+}
+
+.heading .gradient{
+    background:linear-gradient(90deg,#c4b5fd,#818cf8);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+}
+
+.description{
+    max-width:700px;
+    margin-top:22px;
+    font-size:16px;
+    line-height:1.8;
+    color:var(--muted);
+}
+
+/* MICROPHONE */
+
+.mic-area{
+    margin-top:38px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+}
+
+.mic-btn{
+    width:120px;
+    height:120px;
+    border-radius:50%;
+    border:none;
+    background:linear-gradient(145deg,#a5b4fc,#818cf8);
+    box-shadow:0 0 45px rgba(129,140,248,.25);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    transition:.25s;
+}
+
+.mic-btn:hover{
+    transform:scale(1.05);
+    box-shadow:0 0 55px rgba(129,140,248,.4);
+}
+
+.mic-btn svg{
+    width:36px;
+    height:36px;
+    stroke:#fff;
+}
+
+.mic-btn.listening{
+    animation:pulse 1.2s infinite;
+}
+
+@keyframes pulse{
+    0%{box-shadow:0 0 0 0 rgba(129,140,248,.5);}
+    70%{box-shadow:0 0 0 22px rgba(129,140,248,0);}
+    100%{box-shadow:0 0 0 0 rgba(129,140,248,0);}
+}
+
+.mic-text{
+    margin-top:20px;
+    color:var(--muted);
+    font-size:14px;
+}
+
+/* CHAT AREA */
+
+.chat-area{
+    width:100%;
+    max-width:850px;
+    height: 0;
+    flex:1 1 0;
+    min-height:0;
+    display:none;
+    flex-direction:column;
+    gap:18px;
+    margin:0 auto;
+    padding:10px 5px 20px;
+    overflow-y:auto;
+    overflow-x:hidden;
+    overscroll-behavior:contain;
+    scrollbar-width:thin;
+    ;
+}
+
+.chat-area.visible{
+    display:flex;
+}
+
+.message{
+    padding:17px 20px;
+    border-radius:18px;
+    max-width:85%;
+    line-height:1.7;
+    font-size:15px;
+    white-space:pre-wrap;
+    overflow-wrap:anywhere;
+    flex-shrink:0;
+}
+
+.message.user{
+    align-self:flex-end;
+    background:#222c47;
+    border:1px solid #354364;
+}
+
+.message.assistant{
+    align-self:flex-start;
+    background:#121a2e;
+    border:1px solid #28334d;
+}
+
+.message.assistant .message-label{
+    color:var(--accent);
+    font-size:12px;
+    font-weight:bold;
+    margin-bottom:7px;
+}
+
+/* COMPOSER */
+
+.composer-wrap{
+    width:100%;
+    max-width:850px;
+    flex-shrink:0;
+    margin:0 auto;
+    padding:10px 0 12px;
+    background:var(--bg);
+    position:relative;
+    z-index:10;
+}
+
+.composer{
+    display:flex;
+    align-items:flex-end;
+    gap:12px;
+    padding:14px;
+    background:#121a2e;
+    border:1px solid #303b58;
+    border-radius:22px;
+    box-shadow:0 8px 35px rgba(0,0,0,.2);
+}
+
+.upload-btn,
+.send-btn,
+.small-mic{
+    width:46px;
+    height:46px;
+    flex-shrink:0;
+    border:none;
+    border-radius:14px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    transition:.2s;
+}
+
+.upload-btn{
+    background:#202a43;
+    color:#c7d2fe;
+}
+
+.upload-btn:hover{
+    background:#2b3755;
+}
+
+.upload-btn svg,
+.send-btn svg,
+.small-mic svg{
+    width:22px;
+    height:22px;
+}
+
+.textarea{
+    flex:1;
+    min-width:0;
+    max-height:130px;
+    resize:none;
+    border:none;
+    outline:none;
+    background:transparent;
+    color:white;
+    padding:12px 4px;
+    font-size:15px;
+    line-height:1.5;
+    font-family:inherit;
+    overflow-y:auto;
+}
+
+.textarea::placeholder{
+    color:#8994af;
+}
+
+.small-mic{
+    background:#202a43;
+    color:#c7d2fe;
+}
+
+.small-mic:hover{
+    background:#2b3755;
+}
+
+.send-btn{
+    background:var(--accent2);
+    color:white;
+}
+
+.send-btn:hover{
+    background:#6d7bf0;
+}
+
+.send-btn:disabled{
+    opacity:.5;
+    cursor:not-allowed;
+}
+
+/* FILE INFO */
+
+.file-info{
+    display:none;
+    padding:10px 15px;
+    margin-bottom:10px;
+    background:#172139;
+    border:1px solid #303b58;
+    border-radius:12px;
+    color:#c7d2fe;
+    font-size:13px;
+    overflow-wrap:anywhere;
+}
+
+.file-info.visible{
+    display:block;
+}
+
+.file-info button{
+    margin-left:10px;
+    background:transparent;
+    border:none;
+    color:#fff;
+    cursor:pointer;
+}
+
+/* FOOTER */
+
+.footer{
+    flex-shrink:0;
+    padding:0 20px 12px;
+    text-align:center;
+    font-size:12px;
+    color:#68738e;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:600px){
+
+    .topbar{
+        height:65px;
+        flex-shrink:0;
+        padding:0 16px;
+    }
+
+    .brand{
+        font-size:18px;
+    }
+
+    .language{
+        padding:9px 10px;
+        font-size:12px;
+    }
+
+    .main{
+        padding:12px 14px 0;
+    }
+
+    .heading{
+        font-size:34px;
+    }
+
+    .description{
+        font-size:14px;
+        line-height:1.7;
+    }
+
+    .mic-area{
+        margin-top:28px;
+    }
+
+    .mic-btn{
+        width:100px;
+        height:100px;
+    }
+
+    .composer-wrap{
+        padding:8px 0 10px;
+    }
+
+    .composer{
+        gap:8px;
+        padding:10px;
+        border-radius:18px;
+    }
+
+    .upload-btn,
+    .send-btn,
+    .small-mic{
+        width:40px;
+        height:40px;
+        border-radius:12px;
+    }
+
+    .textarea{
+        font-size:14px;
+        padding:10px 2px;
+    }
+
+    .message{
+        max-width:95%;
+        font-size:14px;
+    }
+
+    .footer{
+        padding-bottom:8px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- TOP BAR -->
+
+    <header class="topbar">
+
+        <div class="brand">
+            EduVoice <span>AI</span>
+        </div>
+
+        <select class="language" id="language">
+
+            <option value="Hinglish">Hinglish</option>
+            <option value="English">English</option>
+            <option value="Hindi">Hindi</option>
+            <option value="French">French</option>
+            <option value="Spanish">Spanish</option>
+            <option value="Urdu">Urdu</option>
+            <option value="Japanese">Japanese</option>
+
+        </select>
+
+    </header>
+
+    <!-- MAIN -->
+
+    <main class="main">
+
+        <!-- HERO -->
+
+        <section class="hero" id="hero">
+
+            <h1 class="heading">
+                Learn anything.<br>
+                <span class="gradient">
+                    In your language.
+                </span>
+            </h1>
+
+            <p class="description">
+                Ask a question by speaking or typing.
+                EduVoice AI helps you understand difficult
+                concepts through simple explanations and examples.
+            </p>
+
+            <!-- MAIN MICROPHONE -->
+
+            <div class="mic-area">
+
+                <button class="mic-btn"
+                id="micBtn"
+                title="Start speaking">
+
+                    <svg viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round">
+
+                        <rect x="9" y="2" width="6"
+                        height="12" rx="3"></rect>
+
+                        <path d="M5 10a7 7 0 0 0 14 0"></path>
+
+                        <path d="M12 17v5"></path>
+
+                        <path d="M8 22h8"></path>
+
+                    </svg>
+
+                </button>
+
+                <p class="mic-text" id="micText">
+                    Tap the microphone and start speaking
+                </p>
+
+            </div>
+
+        </section>
+
+        <!-- CHAT MESSAGES -->
+
+        <section class="chat-area" id="chatArea"></section>
+
+        <!-- INPUT -->
+
+        <section class="composer-wrap">
+
+            <!-- FILE INFO -->
+
+            <div class="file-info" id="fileInfo">
+
+                <span id="fileName"></span>
+
+                <button id="removeFile" type="button">
+                    ✕
+                </button>
+
+            </div>
+
+            <div class="composer">
+
+                <!-- UPLOAD -->
+
+                <button class="upload-btn"
+                id="uploadBtn"
+                title="Upload file">
+
+                    <svg viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round">
+
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+
+                        <path d="M17 8l-5-5-5 5"></path>
+
+                        <path d="M12 3v12"></path>
+
+                    </svg>
+
+                </button>
+
+                <input type="file"
+                id="fileInput"
+                hidden
+                accept="image/*,.pdf,.doc,.docx,.txt">
+
+                <!-- TEXT -->
+
+                <textarea
+                    class="textarea"
+                    id="textarea"
+                    rows="1"
+                    placeholder="Ask EduVoice AI anything..."
+                ></textarea>
+
+                <!-- MIC -->
+
+                <button class="small-mic"
+                id="smallMic"
+                title="Speak">
+
+                    <svg viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round">
+
+                        <rect x="9" y="2" width="6"
+                        height="12" rx="3"></rect>
+
+                        <path d="M5 10a7 7 0 0 0 14 0"></path>
+
+                        <path d="M12 17v5"></path>
+
+                        <path d="M8 22h8"></path>
+
+                    </svg>
+
+                </button>
+
+                <!-- SEND -->
+
+                <button class="send-btn"
+                id="sendBtn"
+                title="Send">
+
+                    <svg viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round">
+
+                        <path d="M22 2L11 13"></path>
+
+                        <path d="M22 2L15 22l-4-9-9-4z"></path>
+
+                    </svg>
+
+                </button>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+
+    <footer class="footer">
+        EduVoice AI · Learn without language barriers
+    </footer>
+
+</div>
+
+<script>
+
+/* ELEMENTS */
+
+const textarea = document.getElementById("textarea");
+const sendBtn = document.getElementById("sendBtn");
+const micBtn = document.getElementById("micBtn");
+const smallMic = document.getElementById("smallMic");
+const micText = document.getElementById("micText");
+const chatArea = document.getElementById("chatArea");
+const hero = document.getElementById("hero");
+const language = document.getElementById("language");
+
+const uploadBtn = document.getElementById("uploadBtn");
+const fileInput = document.getElementById("fileInput");
+const fileInfo = document.getElementById("fileInfo");
+const fileName = document.getElementById("fileName");
+const removeFile = document.getElementById("removeFile");
+
+let selectedFile = null;
+let requestInProgress = false;
+
+/* UPLOAD */
+
+uploadBtn.addEventListener("click",()=>{
+    fileInput.click();
+});
+
+fileInput.addEventListener("change",()=>{
+
+    if(fileInput.files.length){
+
+        selectedFile=fileInput.files[0];
+
+        fileName.textContent=selectedFile.name;
+
+        fileInfo.classList.add("visible");
+    }
+
+});
+
+removeFile.addEventListener("click",()=>{
+
+    selectedFile=null;
+    fileInput.value="";
+    fileInfo.classList.remove("visible");
+
+});
+
+/* AUTO HEIGHT */
+
+textarea.addEventListener("input",()=>{
+
+    textarea.style.height="auto";
+
+    textarea.style.height=
+    Math.min(textarea.scrollHeight,130)+"px";
+
+});
+
+/* ENTER TO SEND */
+
+textarea.addEventListener("keydown",(event)=>{
+
+    if(event.key==="Enter"&&!event.shiftKey){
+
+        event.preventDefault();
+
+        sendMessage();
+
+    }
+
+});
+
+/* SEND BUTTON */
+
+sendBtn.addEventListener("click",sendMessage);
+
+/* DISPLAY MESSAGE */
+
+function addMessage(text,type){
+
+    const div=document.createElement("div");
+
+    div.className="message "+type;
+
+    if(type==="assistant"){
+
+        const label=document.createElement("div");
+
+        label.className="message-label";
+
+        label.textContent="EduVoice AI";
+
+        div.appendChild(label);
+
+    }
+
+    const content=document.createElement("div");
+
+    content.textContent=text;
+
+    div.appendChild(content);
+
+    chatArea.appendChild(div);
+
+    chatArea.classList.add("visible");
+
+    chatArea.scrollTop=chatArea.scrollHeight;
+
+    return div;
+
+}
+
+/* SEND MESSAGE */
+
+async function sendMessage(){
+
+    if(requestInProgress)return;
+
+    const question=textarea.value.trim();
+
+    if(!question && !selectedFile)return;
+
+    let finalQuestion=question;
+
+    if(selectedFile){
+
+        finalQuestion +=
+        "\n[Selected file: "+selectedFile.name+"]";
+
+    }
+
+    if(!finalQuestion.trim())return;
+
+    hero.style.display="none";
+
+    chatArea.classList.add("visible");
+
+    addMessage(finalQuestion,"user");
+
+    textarea.value="";
+    textarea.style.height="auto";
+
+    const currentFile=selectedFile;
+
+    selectedFile=null;
+    fileInput.value="";
+    fileInfo.classList.remove("visible");
+
+    const thinking=addMessage("Thinking...","assistant");
+
+    requestInProgress=true;
+    sendBtn.disabled=true;
+
+    try{
+
+        const response=await fetch("/api/voice/ask",{
+
+            method:"POST",
+
+            headers:{
+                "Content-Type":"application/json"
+            },
+
+            body:JSON.stringify({
+
+                query:question,
+
+                language:language.value,
+
+                context:currentFile
+                    ?currentFile.name
+                    :null
+
+            })
+
+        });
+
+        if(!response.ok){
+
+            throw new Error("Server error");
+
+        }
+
+        const data=await response.json();
+
+        thinking.remove();
+
+        addMessage(
+            data.answer||data.response||
+            "No answer received.",
+            "assistant"
+        );
+
+    }catch(error){
+
+        thinking.remove();
+
+        console.error("EduVoice error:",error);
+
+        addMessage(
+            "Error: "+error.message,
+            "assistant"
+        );
+
+    }finally{
+
+        requestInProgress=false;
+
+        sendBtn.disabled=false;
+
+        textarea.focus();
+
+    }
+
+}
+
+/* SPEECH RECOGNITION */
+
+const SpeechRecognition=
+window.SpeechRecognition||
+window.webkitSpeechRecognition;
+
+let recognition=null;
+let listening=false;
+
+if(SpeechRecognition){
+
+    recognition=new SpeechRecognition();
+
+    recognition.continuous=false;
+    recognition.interimResults=true;
+
+    recognition.onstart=()=>{
+
+        listening=true;
+
+        micBtn.classList.add("listening");
+
+        smallMic.classList.add("listening");
+
+        micText.textContent="Listening... Speak now";
+
+    };
+
+    recognition.onresult=(event)=>{
+
+        let result="";
+
+        for(let i=0;i<event.results.length;i++){
+
+            result+=event.results[i][0].transcript;
+
+        }
+
+        textarea.value=result;
+
+        textarea.dispatchEvent(new Event("input"));
+
+    };
+
+    recognition.onend=()=>{
+
+        listening=false;
+
+        micBtn.classList.remove("listening");
+
+        smallMic.classList.remove("listening");
+
+        micText.textContent=
+        "Tap the microphone and start speaking";
+
+    };
+
+    recognition.onerror=()=>{
+
+        listening=false;
+
+        micBtn.classList.remove("listening");
+
+        smallMic.classList.remove("listening");
+
+        micText.textContent=
+        "Voice recognition unavailable. Try again.";
+
+    };
+
+}
+
+/* START VOICE */
+
+function startListening(){
+
+    if(!recognition){
+
+        micText.textContent=
+        "Speech recognition is not supported in this browser.";
+
+        return;
+
+    }
+
+    if(listening){
+
+        recognition.stop();
+
+        return;
+
+    }
+
+    const voiceLanguages={
+
+        "Hindi":"hi-IN",
+        "English":"en-IN",
+        "Hinglish":"en-IN",
+        "French":"fr-FR",
+        "Spanish":"es-ES",
+        "Urdu":"ur-PK",
+        "Japanese":"ja-JP"
+
+    };
+
+    recognition.lang=
+    voiceLanguages[language.value]||"en-IN";
+
+    try{
+
+        recognition.start();
+
+    }catch(error){
+
+        console.log(error);
+
+    }
+
+}
+
+/* BOTH MICROPHONES */
+
+micBtn.addEventListener("click",startListening);
+
+smallMic.addEventListener("click",startListening);
+
+</script>
+
+</body>
+</html>
